@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EchoCart — Watch Before You Buy</title>
+  <meta name="description" content="EchoCart aggregates real product reviews from Reddit, YouTube, TikTok and expert sites. AI-powered summaries. One-click checkout. Join the waitlist.">
+  <meta property="og:title" content="EchoCart — Watch Before You Buy">
+  <meta property="og:description" content="AI-powered product reviews from real creators. Join the waitlist.">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
+
+    :root {
+      --cream: #F2F0EB;
+      --pink: #E84AAB;
+      --pink-hover: #D93D9C;
+      --gold: #F5C518;
+      --lavender: #C4B5FD;
+      --dark: #1A1A1A;
+      --dark-card: #252525;
+      --white: #FFFFFF;
+      --text-dark: #1A1A1A;
+      --text-light: #FFFFFF;
+      --text-muted: #6B6B6B;
+
+      --font-body: 'General Sans', 'Helvetica Neue', sans-serif;
+      --font-display: 'Clash Display', 'General Sans', sans-serif;
+
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --text-3xl: clamp(2.5rem, 1rem + 4vw, 5rem);
+      --text-hero: clamp(3rem, 0.5rem + 7vw, 8rem);
+
+      --radius-sm: 0.375rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 1.5rem;
+      --radius-2xl: 2rem;
+      --radius-full: 9999px;
+
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--text-dark);
+      background-color: var(--cream);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; height: auto; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+    ul { list-style: none; }
+    h1, h2, h3, h4, h5, h6 { line-height: 1.1; text-wrap: balance; }
+    p { text-wrap: pretty; max-width: 72ch; }
+
+    ::selection { background: rgba(232, 74, 171, 0.2); }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem);
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .animate-delay-1 { transition-delay: 0.1s; }
+    .animate-delay-2 { transition-delay: 0.2s; }
+    .animate-delay-3 { transition-delay: 0.3s; }
+    .animate-delay-4 { transition-delay: 0.4s; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: calc(100% - 32px);
+      max-width: 900px;
+    }
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 12px 12px 24px;
+      background: var(--dark);
+      border-radius: var(--radius-full);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      backdrop-filter: blur(20px);
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .nav-logo svg { width: 28px; height: 28px; }
+    .nav-logo-text {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: rgba(255,255,255,0.7);
+      transition: color var(--transition-interactive);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 24px;
+      background: var(--pink);
+      color: var(--white);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      border-radius: var(--radius-full);
+      transition: background var(--transition-interactive), transform var(--transition-interactive);
+      white-space: nowrap;
+    }
+    .nav-cta:hover { background: var(--pink-hover); transform: translateY(-1px); }
+    .nav-cta:active { transform: translateY(0); }
+
+    /* Mobile Nav */
+    .nav-mobile-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+    }
+    .nav-mobile-toggle svg { width: 24px; height: 24px; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-mobile-toggle { display: flex; }
+      .navbar-inner { padding: 10px 10px 10px 20px; }
+      .nav-cta { padding: 8px 18px; font-size: 0.85rem; }
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      padding-top: clamp(120px, 15vh, 160px);
+      padding-bottom: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: center;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-hero);
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+      color: var(--text-dark);
+      margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    }
+    .hero-headline em {
+      font-style: normal;
+      color: var(--pink);
+    }
+    .hero-features {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    }
+    .hero-feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dark);
+    }
+    .hero-feature-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--pink);
+    }
+    .hero-blurb {
+      font-size: var(--text-base);
+      color: var(--text-muted);
+      max-width: 420px;
+      margin-bottom: 1.5rem;
+      line-height: 1.7;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 36px;
+      background: var(--pink);
+      color: var(--white);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      border-radius: var(--radius-full);
+      transition: background var(--transition-interactive), transform var(--transition-interactive), box-shadow var(--transition-interactive);
+      box-shadow: 0 4px 20px rgba(232, 74, 171, 0.3);
+    }
+    .btn-primary:hover { background: var(--pink-hover); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(232, 74, 171, 0.4); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-image-container {
+      position: relative;
+      transform: rotate(2deg);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-image-container:hover { transform: rotate(0deg) scale(1.02); }
+    .hero-image-container img {
+      border-radius: var(--radius-2xl);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .hero-notification {
+      position: absolute;
+      top: -20px;
+      right: -10px;
+      background: var(--white);
+      padding: 12px 20px;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      animation: float 3s ease-in-out infinite;
+      z-index: 5;
+      white-space: nowrap;
+    }
+    .hero-notification-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF4444;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* Squiggle Decorative */
+    .squiggle {
+      position: absolute;
+      z-index: 0;
+      opacity: 0.15;
+    }
+    .squiggle-1 {
+      top: 20%;
+      left: -5%;
+      width: 120px;
+    }
+    .squiggle-2 {
+      bottom: 10%;
+      right: 2%;
+      width: 100px;
+      transform: rotate(45deg);
+    }
+
+    /* ===== MARQUEE ===== */
+    .marquee-section {
+      position: relative;
+      padding: clamp(2rem, 4vw, 3rem) 0;
+      margin-top: clamp(2rem, 5vw, 4rem);
+      overflow: hidden;
+    }
+    .marquee-ribbon {
+      background: var(--pink);
+      transform: rotate(-3deg) scale(1.1);
+      padding: 18px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: flex;
+      animation: marquee 20s linear infinite;
+      width: max-content;
+    }
+    .marquee-text {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-shrink: 0;
+      color: var(--white);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .marquee-text span {
+      padding: 0 24px;
+    }
+    .marquee-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      flex-shrink: 0;
+    }
+
+    /* ===== PROBLEM SECTION ===== */
+    .problem-section {
+      background: var(--dark);
+      padding: clamp(4rem, 10vw, 8rem) 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .problem-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-3xl);
+      color: var(--white);
+      max-width: 800px;
+      letter-spacing: -0.03em;
+      margin-bottom: clamp(2rem, 5vw, 4rem);
+    }
+    .problem-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 800px;
+    }
+    .problem-card {
+      background: var(--dark-card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-xl);
+      padding: clamp(1.5rem, 3vw, 2rem);
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .problem-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 107, 53, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FF6B35;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .problem-card p {
+      color: rgba(255,255,255,0.8);
+      font-size: var(--text-base);
+      line-height: 1.6;
+    }
+
+    /* ===== SOLUTION / HOW IT WORKS ===== */
+    .solution-section {
+      padding: clamp(4rem, 10vw, 8rem) 0;
+    }
+    .solution-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-2xl);
+      letter-spacing: -0.02em;
+      margin-bottom: clamp(2rem, 5vw, 4rem);
+      max-width: 700px;
+    }
+    .browser-mockup {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      margin-bottom: clamp(3rem, 6vw, 5rem);
+    }
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      background: #F5F5F5;
+      border-bottom: 1px solid #E8E8E8;
+    }
+    .browser-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .browser-dot--red { background: #FF5F57; }
+    .browser-dot--yellow { background: #FEBC2E; }
+    .browser-dot--green { background: #28C840; }
+    .browser-url {
+      margin-left: 12px;
+      padding: 6px 16px;
+      background: var(--white);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      flex: 1;
+      max-width: 300px;
+    }
+    .browser-mockup img {
+      width: 100%;
+      display: block;
+    }
+
+    .feature-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-interactive), box-shadow var(--transition-interactive);
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .feature-card-number {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-2xl);
+      color: var(--pink);
+      opacity: 0.2;
+      margin-bottom: 12px;
+    }
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--text-lg);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      line-height: 1.7;
+    }
+
+    /* ===== CREATORS SECTION ===== */
+    .creators-section {
+      padding: clamp(2rem, 6vw, 5rem) 0;
+    }
+    .creators-section .container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .creator-card {
+      border-radius: var(--radius-2xl);
+      padding: clamp(2rem, 4vw, 3.5rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .creator-card--lavender {
+      background: var(--lavender);
+      color: var(--text-dark);
+    }
+    .creator-card--pink {
+      background: var(--pink);
+      color: var(--white);
+    }
+    .creator-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: center;
+    }
+    .creator-card-label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 12px;
+    }
+    .creator-card h3 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-xl);
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .creator-card p {
+      font-size: var(--text-base);
+      line-height: 1.7;
+      opacity: 0.85;
+    }
+    .creator-stat {
+      margin-top: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: var(--text-lg);
+    }
+    .creator-card--lavender .creator-stat {
+      background: rgba(0,0,0,0.1);
+    }
+    .creator-card--pink .creator-stat {
+      background: rgba(255,255,255,0.2);
+    }
+    .creator-card-image img {
+      border-radius: var(--radius-xl);
+      width: 100%;
+      object-fit: cover;
+      max-height: 360px;
+    }
+
+    /* ===== FOUNDER SECTION ===== */
+    .founder-section {
+      padding: clamp(4rem, 10vw, 8rem) 0;
+    }
+    .founder-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-2xl);
+      letter-spacing: -0.02em;
+      margin-bottom: clamp(2rem, 5vw, 3.5rem);
+      max-width: 700px;
+    }
+    .founder-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+    }
+    .founder-text p {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+      line-height: 1.8;
+      margin-bottom: 1.25rem;
+    }
+    .founder-text strong { color: var(--text-dark); }
+    .founder-creds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+    .founder-cred {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--white);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--text-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .founder-cred-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+    .press-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 1.5rem;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--pink);
+      transition: gap var(--transition-interactive);
+    }
+    .press-link:hover { gap: 10px; }
+    .founder-image img {
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ===== STATS SECTION ===== */
+    .stats-section {
+      padding: clamp(3rem, 8vw, 6rem) 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .stat-card {
+      text-align: center;
+      padding: clamp(2rem, 4vw, 3rem);
+      background: var(--white);
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-number {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-3xl);
+      letter-spacing: -0.03em;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+
+    /* ===== WAITLIST SECTION ===== */
+    .waitlist-section {
+      padding: clamp(4rem, 10vw, 8rem) 0;
+    }
+    .waitlist-card {
+      background: var(--dark);
+      border-radius: var(--radius-2xl);
+      padding: clamp(3rem, 6vw, 5rem);
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+    .waitlist-card::before {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -20%;
+      width: 140%;
+      height: 120%;
+      background: radial-gradient(ellipse at center, rgba(232, 74, 171, 0.15), transparent 60%);
+      pointer-events: none;
+    }
+    .waitlist-card h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-2xl);
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .waitlist-card .waitlist-sub {
+      color: rgba(255,255,255,0.6);
+      font-size: var(--text-base);
+      margin-bottom: 2rem;
+      position: relative;
+    }
+    .waitlist-form {
+      display: flex;
+      gap: 12px;
+      max-width: 460px;
+      margin: 0 auto 1rem;
+      position: relative;
+    }
+    .waitlist-form input {
+      flex: 1;
+      padding: 14px 20px;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.05);
+      color: var(--white);
+      font-size: var(--text-sm);
+      outline: none;
+      transition: border-color var(--transition-interactive);
+    }
+    .waitlist-form input::placeholder { color: rgba(255,255,255,0.3); }
+    .waitlist-form input:focus { border-color: var(--pink); }
+    .waitlist-form button {
+      padding: 14px 28px;
+      background: var(--pink);
+      color: var(--white);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      border-radius: var(--radius-full);
+      transition: background var(--transition-interactive), transform var(--transition-interactive);
+      white-space: nowrap;
+    }
+    .waitlist-form button:hover { background: var(--pink-hover); transform: translateY(-1px); }
+    .waitlist-counter {
+      color: rgba(255,255,255,0.4);
+      font-size: var(--text-xs);
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .waitlist-disclaimer {
+      color: rgba(255,255,255,0.3);
+      font-size: var(--text-xs);
+      position: relative;
+    }
+    .waitlist-success {
+      display: none;
+      position: relative;
+      text-align: center;
+    }
+    .waitlist-success.show { display: block; }
+    .waitlist-success-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--pink);
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .waitlist-success h3 {
+      color: var(--white);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--text-lg);
+      margin-bottom: 8px;
+    }
+    .waitlist-success p {
+      color: rgba(255,255,255,0.6);
+      font-size: var(--text-sm);
+      margin: 0 auto;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--pink);
+      padding: clamp(4rem, 8vw, 6rem) 0 2rem;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+    .footer-brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(4rem, 10vw, 10rem);
+      letter-spacing: -0.04em;
+      opacity: 0.15;
+      text-align: center;
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+      line-height: 0.9;
+      user-select: none;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+    .footer-col h4 {
+      font-weight: 600;
+      font-size: var(--text-sm);
+      margin-bottom: 16px;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .footer-col a {
+      display: block;
+      font-size: var(--text-sm);
+      color: rgba(255,255,255,0.8);
+      padding: 4px 0;
+      transition: color var(--transition-interactive);
+    }
+    .footer-col a:hover { color: var(--white); }
+    .footer-newsletter {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .footer-newsletter input {
+      flex: 1;
+      padding: 10px 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: var(--white);
+      font-size: var(--text-sm);
+      outline: none;
+      transition: border-color var(--transition-interactive);
+    }
+    .footer-newsletter input::placeholder { color: rgba(255,255,255,0.5); }
+    .footer-newsletter input:focus { border-color: var(--white); }
+    .footer-newsletter button {
+      padding: 10px 20px;
+      background: var(--white);
+      color: var(--pink);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      border-radius: var(--radius-full);
+      transition: background var(--transition-interactive), transform var(--transition-interactive);
+    }
+    .footer-newsletter button:hover { transform: translateY(-1px); }
+    .footer-socials {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .footer-social {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition-interactive), transform var(--transition-interactive);
+    }
+    .footer-social:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+    .footer-social svg { width: 18px; height: 18px; fill: var(--white); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-xs);
+      opacity: 0.7;
+    }
+    .footer-email {
+      font-size: var(--text-sm);
+      color: rgba(255,255,255,0.8);
+      margin-top: 8px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .hero-visual { order: -1; }
+      .hero-image-container { transform: rotate(0); }
+      .hero-notification { top: -10px; right: 10px; }
+      .problem-cards { grid-template-columns: 1fr; }
+      .feature-cards { grid-template-columns: 1fr; }
+      .founder-grid { grid-template-columns: 1fr; }
+      .founder-image { order: -1; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .creator-card-grid { grid-template-columns: 1fr; }
+      .creator-card-image { order: -1; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .waitlist-form { flex-direction: column; }
+      .waitlist-form button { width: 100%; }
+      .hero-headline { font-size: clamp(2.5rem, 10vw, 4rem); }
+      .hero-notification { 
+        position: relative; 
+        top: 0; right: 0; 
+        margin-bottom: 16px;
+        width: fit-content;
+      }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    /* prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a href="#" class="nav-logo" aria-label="EchoCart Home">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="6" width="24" height="18" rx="4" stroke="#F5C518" stroke-width="2.2"/>
+          <path d="M8 6V4a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" stroke="#F5C518" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="10" cy="26" r="2" fill="#F5C518"/>
+          <circle cx="18" cy="26" r="2" fill="#F5C518"/>
+          <path d="M9 13h10M9 17h6" stroke="#F5C518" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="nav-logo-text">EchoCart</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#for-creators">For Creators</a>
+        <a href="#about">About</a>
+      </div>
+      <a href="#waitlist" class="nav-cta">Join the Waitlist</a>
+      <button class="nav-mobile-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('mobile-show')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <!-- Decorative squiggles -->
+    <svg class="squiggle squiggle-1" viewBox="0 0 120 60" fill="none" aria-hidden="true">
+      <path d="M5 30c15-25 25 25 40 0s25 25 40 0s25 25 30 0" stroke="#E84AAB" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </svg>
+    <svg class="squiggle squiggle-2" viewBox="0 0 100 50" fill="none" aria-hidden="true">
+      <path d="M5 25c10-20 20 20 30 0s20 20 30 0s20 20 30 0" stroke="#C4B5FD" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </svg>
+
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <h1 class="hero-headline animate-on-scroll">Watch before<br>you <em>buy.</em></h1>
+          <div class="hero-features animate-on-scroll animate-delay-1">
+            <div class="hero-feature">
+              <span class="hero-feature-icon">✦</span>
+              AI-Powered Product Reviews
+            </div>
+            <div class="hero-feature">
+              <span class="hero-feature-icon">✦</span>
+              Creator Video Aggregation
+            </div>
+            <div class="hero-feature">
+              <span class="hero-feature-icon">✦</span>
+              Smart Shopping Across Every Platform
+            </div>
+          </div>
+          <p class="hero-blurb animate-on-scroll animate-delay-2">EchoCart watches thousands of real product reviews so you don't have to. Get honest AI-powered verdicts from Reddit, YouTube, TikTok, and expert sites.</p>
+          <a href="#waitlist" class="btn-primary animate-on-scroll animate-delay-3">
+            Join the Waitlist
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+        <div class="hero-visual animate-on-scroll animate-delay-2">
+          <div class="hero-notification">
+            <span class="hero-notification-dot"></span>
+            🔥 941 products reviewed
+          </div>
+          <div class="hero-image-container">
+            <img src="hero-products.png" alt="Flat-lay of products with real review ratings from YouTube, Reddit and TikTok" width="600" height="450" loading="eager">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MARQUEE ===== -->
+  <div class="marquee-section" aria-hidden="true">
+    <div class="marquee-ribbon">
+      <div class="marquee-track">
+        <div class="marquee-text">
+          <span>AI REVIEWS</span><span class="marquee-dot"></span>
+          <span>PRODUCT DISCOVERY</span><span class="marquee-dot"></span>
+          <span>CREATOR CONTENT</span><span class="marquee-dot"></span>
+          <span>LIVE SHOPPING</span><span class="marquee-dot"></span>
+          <span>AI REVIEWS</span><span class="marquee-dot"></span>
+          <span>PRODUCT DISCOVERY</span><span class="marquee-dot"></span>
+          <span>CREATOR CONTENT</span><span class="marquee-dot"></span>
+          <span>LIVE SHOPPING</span><span class="marquee-dot"></span>
+        </div>
+        <div class="marquee-text">
+          <span>AI REVIEWS</span><span class="marquee-dot"></span>
+          <span>PRODUCT DISCOVERY</span><span class="marquee-dot"></span>
+          <span>CREATOR CONTENT</span><span class="marquee-dot"></span>
+          <span>LIVE SHOPPING</span><span class="marquee-dot"></span>
+          <span>AI REVIEWS</span><span class="marquee-dot"></span>
+          <span>PRODUCT DISCOVERY</span><span class="marquee-dot"></span>
+          <span>CREATOR CONTENT</span><span class="marquee-dot"></span>
+          <span>LIVE SHOPPING</span><span class="marquee-dot"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROBLEM SECTION ===== -->
+  <section class="problem-section">
+    <div class="container">
+      <h2 class="problem-headline animate-on-scroll">Finding the right product shouldn't feel like a second job.</h2>
+      <div class="problem-cards">
+        <div class="problem-card animate-on-scroll animate-delay-1">
+          <div class="problem-card-icon">✕</div>
+          <p>Reviews are fake, biased, or paid for. You can't trust what you read anymore.</p>
+        </div>
+        <div class="problem-card animate-on-scroll animate-delay-2">
+          <div class="problem-card-icon">✕</div>
+          <p>No single place to see real opinions from Reddit, YouTube, and TikTok.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SOLUTION / HOW IT WORKS ===== -->
+  <section class="solution-section" id="how-it-works">
+    <div class="container">
+      <h2 class="solution-headline animate-on-scroll">AI that actually watches the reviews for you.</h2>
+      <div class="browser-mockup animate-on-scroll">
+        <div class="browser-bar">
+          <span class="browser-dot browser-dot--red"></span>
+          <span class="browser-dot browser-dot--yellow"></span>
+          <span class="browser-dot browser-dot--green"></span>
+          <span class="browser-url">echocart.ai/product/sony-wh-1000xm5</span>
+        </div>
+        <img src="product-screenshot.png" alt="EchoCart product page showing AI-powered review summaries" loading="lazy">
+      </div>
+      <div class="feature-cards">
+        <div class="feature-card animate-on-scroll animate-delay-1">
+          <div class="feature-card-number">01</div>
+          <h3>Real Reviews</h3>
+          <p>We aggregate reviews from Reddit, YouTube, TikTok, and expert sites. No fake reviews. No paid bias.</p>
+        </div>
+        <div class="feature-card animate-on-scroll animate-delay-2">
+          <div class="feature-card-number">02</div>
+          <h3>AI Summaries</h3>
+          <p>Our AI reads thousands of reviews and gives you the honest verdict in seconds.</p>
+        </div>
+        <div class="feature-card animate-on-scroll animate-delay-3">
+          <div class="feature-card-number">03</div>
+          <h3>One-Click Buy</h3>
+          <p>Found what you want? Buy instantly through our Firmly-powered checkout across any retailer.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOR CREATORS ===== -->
+  <section class="creators-section" id="for-creators">
+    <div class="container">
+      <div class="creator-card creator-card--lavender animate-on-scroll">
+        <div class="creator-card-label">Creator Program / 01</div>
+        <h3>Create Once, Earn Everywhere</h3>
+        <p>Your product reviews earn commissions on Amazon, TikTok Shop, YouTube Shopping, and more. One video, four revenue streams.</p>
+        <div class="creator-stat">💰 Up to $5,800/mo per creator</div>
+      </div>
+      <div class="creator-card creator-card--pink animate-on-scroll">
+        <div class="creator-card-grid">
+          <div>
+            <div class="creator-card-label">Creator Program / 02</div>
+            <h3>When You Win, We Win</h3>
+            <p>Progressive revenue share: 70% → 75% → 80%. Volume bonuses. Content licensing. Even equity.</p>
+          </div>
+          <div class="creator-card-image">
+            <img src="creators.png" alt="Content creators recording product reviews in a studio" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOUNDER / ABOUT ===== -->
+  <section class="founder-section" id="about">
+    <div class="container">
+      <h2 class="founder-headline animate-on-scroll">Built by the engineer who built Forbes&nbsp;Vetted.</h2>
+      <div class="founder-grid">
+        <div class="founder-text animate-on-scroll">
+          <p><strong>Caleb King</strong> led engineering at Forbes Magazine and built Vetted — the editorial review platform that generated <strong>$40M/year</strong> in commerce revenue.</p>
+          <p>Now he's building the AI-native version. No editorial team needed. No bias. Just AI + real creator reviews.</p>
+          <div class="founder-creds">
+            <span class="founder-cred"><span class="founder-cred-dot"></span> 129K YouTube Subscribers</span>
+            <span class="founder-cred"><span class="founder-cred-dot"></span> 10+ Years Engineering Leadership</span>
+            <span class="founder-cred"><span class="founder-cred-dot"></span> AI Architect</span>
+          </div>
+          <a href="#" class="press-link">Press Kit →</a>
+        </div>
+        <div class="founder-image animate-on-scroll animate-delay-2">
+          <img src="app-mockup.png" alt="EchoCart mobile app mockup showing AI review interface" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MARKET STATS ===== -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card animate-on-scroll">
+          <div class="stat-number" data-target="6.2" data-prefix="$" data-suffix="T">$0T</div>
+          <div class="stat-label">Social commerce market by 2030</div>
+        </div>
+        <div class="stat-card animate-on-scroll animate-delay-1">
+          <div class="stat-number" data-target="40" data-prefix="$" data-suffix="B">$0B</div>
+          <div class="stat-label">Creator economy in 2026</div>
+        </div>
+        <div class="stat-card animate-on-scroll animate-delay-2">
+          <div class="stat-number" data-target="941" data-prefix="" data-suffix="">0</div>
+          <div class="stat-label">Products already reviewed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WAITLIST SIGNUP ===== -->
+  <section class="waitlist-section" id="waitlist">
+    <div class="container">
+      <div class="waitlist-card">
+        <div id="waitlist-form-area">
+          <h2>Be first in line.</h2>
+          <p class="waitlist-sub">Join the waitlist and get early access to EchoCart.</p>
+          <form class="waitlist-form" id="waitlistForm" onsubmit="handleWaitlist(event)">
+            <input type="email" placeholder="you@email.com" required aria-label="Email address">
+            <button type="submit">Join the Waitlist</button>
+          </form>
+          <p class="waitlist-counter">Join 2,847 others on the waitlist</p>
+          <p class="waitlist-disclaimer">We'll never spam you. Unsubscribe anytime.</p>
+        </div>
+        <div class="waitlist-success" id="waitlistSuccess">
+          <div class="waitlist-success-icon">✓</div>
+          <h3>You're on the list!</h3>
+          <p>We'll send you early access as soon as EchoCart launches. Keep an eye on your inbox.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-brand" aria-hidden="true">EchoCart</div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Stay in the loop</h4>
+          <p style="color: rgba(255,255,255,0.7); font-size: var(--text-sm); margin-bottom: 4px;">Get product insights and launch updates.</p>
+          <div class="footer-newsletter">
+            <input type="email" placeholder="Your email" aria-label="Newsletter email">
+            <button type="button">Subscribe</button>
+          </div>
+          <div class="footer-socials">
+            <a href="#" class="footer-social" aria-label="YouTube">
+              <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.9 31.9 0 000 12a31.9 31.9 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.4-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            </a>
+            <a href="#" class="footer-social" aria-label="X (Twitter)">
+              <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="#" class="footer-social" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#for-creators">For Creators</a>
+          <a href="#about">About</a>
+          <a href="#waitlist">Join Waitlist</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <a href="mailto:hello@echocart.ai" class="footer-email">hello@echocart.ai</a>
+          <a href="#">Press Kit</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 EchoCart. All rights reserved.</span>
+        <span>Built with 🤍 for smarter shopping.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ===== INTERSECTION OBSERVER FOR SCROLL ANIMATIONS =====
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+      observer.observe(el);
+    });
+
+    // ===== COUNTER ANIMATION =====
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stat-number').forEach(el => {
+      counterObserver.observe(el);
+    });
+
+    function animateCounter(el) {
+      const target = parseFloat(el.dataset.target);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const duration = 1200;
+      const start = performance.now();
+      const isDecimal = target % 1 !== 0;
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        // ease-out curve
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+
+        if (isDecimal) {
+          el.textContent = prefix + current.toFixed(1) + suffix;
+        } else {
+          el.textContent = prefix + Math.round(current).toLocaleString() + suffix;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    // ===== SMOOTH SCROLL =====
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+          // Close mobile nav if open
+          document.querySelector('.nav-links').classList.remove('mobile-show');
+        }
+      });
+    });
+
+    // ===== WAITLIST FORM =====
+    let submitted = false;
+    function handleWaitlist(e) {
+      e.preventDefault();
+      if (submitted) return;
+      submitted = true;
+      document.getElementById('waitlist-form-area').style.display = 'none';
+      const success = document.getElementById('waitlistSuccess');
+      success.classList.add('show');
+    }
+
+    // ===== NAVBAR SCROLL EFFECT =====
+    let lastScroll = 0;
+    const navbar = document.querySelector('.navbar');
+    window.addEventListener('scroll', () => {
+      const current = window.scrollY;
+      if (current > 100) {
+        navbar.style.opacity = current > lastScroll && current > 300 ? '0' : '1';
+        navbar.style.transform = current > lastScroll && current > 300 
+          ? 'translateX(-50%) translateY(-100%)' 
+          : 'translateX(-50%) translateY(0)';
+      }
+      navbar.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      lastScroll = current;
+    });
+  </script>
+
+  <style>
+    /* Mobile nav overlay */
+    @media (max-width: 768px) {
+      .nav-links.mobile-show {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 0;
+        right: 0;
+        background: var(--dark);
+        border-radius: var(--radius-xl);
+        padding: 24px;
+        gap: 16px;
+        box-shadow: var(--shadow-lg);
+      }
+    }
+  </style>
+</body>
+</html>
